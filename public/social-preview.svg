@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="a" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#c4b5fd"/><stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <radialGradient id="b"><stop stop-color="#6d28d9" stop-opacity=".25"/><stop offset="1" stop-color="#09090f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="#09090f" d="M0 0h1200v630H0z"/>
+  <circle cx="910" cy="225" r="440" fill="url(#b)"/>
+  <g fill="none" stroke="#a78bfa" stroke-opacity=".14">
+    <path d="M680 510c230-300 470-300 720 0"/><path d="M660 545c260-340 510-340 770 0"/><path d="M650 580c280-370 560-370 830 0"/>
+  </g>
+  <text x="112" y="180" fill="#a78bfa" font-family="Arial,sans-serif" font-size="23" letter-spacing="5">DEVELOPER PORTFOLIO</text>
+  <text x="108" y="285" fill="#f4f1fb" font-family="Arial,sans-serif" font-size="57" font-weight="700">SomiReddy Chandra</text>
+  <text x="108" y="355" fill="url(#a)" font-family="Arial,sans-serif" font-size="57" font-weight="700">Shekhar Reddy</text>
+  <text x="112" y="430" fill="#a7a3b3" font-family="Arial,sans-serif" font-size="27">Aspiring Full-Stack &amp; Cloud Developer</text>
+  <text x="112" y="540" fill="#d7d1e5" font-family="Arial,sans-serif" font-size="19" letter-spacing="2">CLOUD COMPUTING · WEB DEVELOPMENT · DATA ANALYTICS</text>
+</svg>
