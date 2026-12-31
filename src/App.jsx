@@ -607,17 +607,34 @@ function Contact({ reducedMotion }) {
 
     setSubmitting(true);
     setStatus({ kind: "idle", message: "" });
+    const openMailtoFallback = () => {
+      const subjectText = `[Portfolio] ${payload.subject || "New message"}`;
+      const bodyText = `Name: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`;
+      const mailtoUrl = `mailto:chandrareddy9545@gmail.com?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
+      window.location.href = mailtoUrl;
+      form.reset();
+      setStatus({
+        kind: "success",
+        message: "Opened your email app to send directly to chandrareddy9545@gmail.com.",
+      });
+    };
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (response.status === 404 || response.status === 405) {
+        openMailtoFallback();
+        return;
+      }
       let result;
       try {
         result = await response.json();
       } catch {
-        throw new Error("The contact service returned an invalid response. Please email directly.");
+        openMailtoFallback();
+        return;
       }
       if (!response.ok) {
         throw new Error(result.error || "Your message could not be sent. Please try again.");
