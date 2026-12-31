@@ -266,8 +266,98 @@ function PortraitAtDesk({ reducedMotion }) {
   );
 }
 
+function StudioLamp({ lampOn, onToggle }) {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <group
+      position={[-2.15, 0.9, 0.28]}
+      rotation={[0, 0.45, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = "default";
+      }}
+    >
+      <mesh position={[0, 0.03, 0]}>
+        <cylinderGeometry args={[0.24, 0.26, 0.06, 24]} />
+        <meshStandardMaterial color="#232030" metalness={0.65} roughness={0.35} />
+      </mesh>
+      <mesh position={[-0.06, 0.42, -0.02]} rotation={[0, 0, -0.18]}>
+        <cylinderGeometry args={[0.025, 0.03, 0.8, 12]} />
+        <meshStandardMaterial color="#373248" metalness={0.75} roughness={0.28} />
+      </mesh>
+      <mesh position={[0.12, 0.84, 0.04]} rotation={[0, 0, 0.55]}>
+        <cylinderGeometry args={[0.022, 0.025, 0.52, 12]} />
+        <meshStandardMaterial color="#373248" metalness={0.75} roughness={0.28} />
+      </mesh>
+      <mesh position={[0.3, 0.9, 0.06]} rotation={[0, 0, -0.45]}>
+        <coneGeometry args={[0.2, 0.26, 24, 1, true]} />
+        <meshStandardMaterial
+          color={hovered ? "#494061" : "#2d283c"}
+          metalness={0.5}
+          roughness={0.35}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+      <mesh position={[0.33, 0.83, 0.06]}>
+        <sphereGeometry args={[0.065, 16, 16]} />
+        <meshStandardMaterial
+          color={lampOn ? "#ffd27d" : "#443d54"}
+          emissive={lampOn ? "#f59e0b" : "#000000"}
+          emissiveIntensity={lampOn ? 2.4 : 0}
+        />
+      </mesh>
+      {lampOn && (
+        <pointLight
+          position={[0.35, 0.75, 0.12]}
+          color="#ffb347"
+          intensity={14}
+          distance={5.2}
+          decay={2}
+        />
+      )}
+    </group>
+  );
+}
+
+function DeskPlant() {
+  return (
+    <group position={[1.95, 0.9, 0.35]}>
+      <mesh position={[0, 0.14, 0]}>
+        <cylinderGeometry args={[0.18, 0.13, 0.28, 18]} />
+        <meshStandardMaterial color="#2c2839" roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 0.27, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.16, 16]} />
+        <meshStandardMaterial color="#2d201c" roughness={0.95} />
+      </mesh>
+      {[
+        [0, 0.42, 0, 0.12, 0],
+        [-0.08, 0.39, 0.06, -0.35, 0.4],
+        [0.09, 0.4, -0.05, 0.38, -0.3],
+        [0.04, 0.44, 0.08, 0.22, 0.45],
+      ].map(([x, y, z, rx, rz], idx) => (
+        <mesh key={idx} position={[x, y, z]} rotation={[rx, 0, rz]}>
+          <capsuleGeometry args={[0.032, 0.22, 4, 8]} />
+          <meshStandardMaterial color="#2ea87e" roughness={0.65} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function Workstation({ reducedMotion }) {
   const screen = ScreenTexture();
+  const [lampOn, setLampOn] = useState(true);
 
   return (
     <>
@@ -313,6 +403,30 @@ function Workstation({ reducedMotion }) {
 
       <Speaker position={[-2.43, 0.93, -0.6]} />
       <Speaker position={[1.42, 0.93, -0.6]} />
+      <StudioLamp lampOn={lampOn} onToggle={() => setLampOn((prev) => !prev)} />
+      <DeskPlant />
+
+      {/* Sticky notes on monitor bezel */}
+      <mesh position={[-1.88, 2.88, -0.725]} rotation={[0, 0, -0.06]}>
+        <planeGeometry args={[0.26, 0.26]} />
+        <meshStandardMaterial color="#f5c96b" roughness={0.85} />
+      </mesh>
+      <mesh position={[1.38, 2.74, -0.725]} rotation={[0, 0, 0.08]}>
+        <planeGeometry args={[0.24, 0.24]} />
+        <meshStandardMaterial color="#87e8d8" roughness={0.85} />
+      </mesh>
+
+      {/* Desk notebook */}
+      <group position={[-1.48, 0.915, 0.72]} rotation={[0, 0.14, 0]}>
+        <mesh>
+          <boxGeometry args={[0.62, 0.045, 0.82]} />
+          <meshStandardMaterial color="#27243b" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.025, 0]}>
+          <boxGeometry args={[0.56, 0.01, 0.76]} />
+          <meshStandardMaterial color="#ebe5d8" roughness={0.9} />
+        </mesh>
+      </group>
 
       <HoverMaterial position={[2.18, 1.55, -0.48]} args={[0.95, 1.45, 1.05]} color="#191823" />
       <mesh position={[2.18, 1.55, 0.055]}>

@@ -8,11 +8,14 @@ import {
   Award,
   Braces,
   Check,
+  ChevronDown,
+  ChevronUp,
   Cloud,
   Code2,
   Database,
   Download,
   ExternalLink,
+  FileText,
   Github,
   GraduationCap,
   Heart,
@@ -21,6 +24,7 @@ import {
   Menu,
   Monitor,
   Phone,
+  Play,
   Send,
   Sparkles,
   Terminal,
@@ -28,6 +32,13 @@ import {
 } from "lucide-react";
 import ScrollProgress from "./components/ScrollProgress.jsx";
 import IntroductionButton from "./components/IntroductionButton.jsx";
+import {
+  DraggableDeskBoard,
+  GuidedTourBar,
+  InteractiveSkillsHub,
+  ResumeModal,
+  TOUR_STOPS,
+} from "./components/InteractiveDeskWidgets.jsx";
 import { validateContactMessage } from "../shared/contact-validation.js";
 
 const WorkstationScene = lazy(() => import("./components/WorkstationScene.jsx"));
@@ -229,7 +240,7 @@ function DeferredSkillsScene({ onFocus, reducedMotion }) {
   );
 }
 
-function Header() {
+function Header({ onStartTour, onOpenResume }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -243,10 +254,15 @@ function Header() {
 
   return (
     <header className="site-header">
-      <a className="brand" href="#home" aria-label="SomiReddy Chandra Shekhar Reddy — home">
-        <span className="brand-mark">S<span>.</span></span>
-        <span className="brand-name">SOMI<span>REDDY</span></span>
-      </a>
+      <div className="header-left">
+        <a className="brand" href="#home" aria-label="SomiReddy Chandra Shekhar Reddy — home">
+          <span className="brand-mark">S<span>.</span></span>
+          <span className="brand-name">SOMI<span>REDDY</span></span>
+        </a>
+        <button type="button" className="tour-pill-btn" onClick={onStartTour}>
+          <Play size={12} /> Tour
+        </button>
+      </div>
       <button
         className="menu-toggle"
         type="button"
@@ -261,13 +277,16 @@ function Header() {
         {navLinks.map(([label, href]) => (
           <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
         ))}
+        <button type="button" className="nav-resume-btn" onClick={() => { setMenuOpen(false); onOpenResume(); }}>
+          <FileText size={13} /> Résumé
+        </button>
         <a className="nav-contact" href="#contact" onClick={() => setMenuOpen(false)}>Let’s talk <ArrowUpRight size={14} /></a>
       </nav>
     </header>
   );
 }
 
-function Hero({ simpleGraphics, reducedMotion }) {
+function Hero({ simpleGraphics, reducedMotion, onOpenResume }) {
   return (
     <section className="hero section-shell" id="home" aria-labelledby="hero-title">
       <GlowLines className="hero-lines" />
@@ -278,7 +297,7 @@ function Hero({ simpleGraphics, reducedMotion }) {
           animate={{ opacity: 1, y: 0 }}
           transition={revealTransition(reducedMotion, 0.65)}
         >
-          <span className="availability-dot" /> OPEN TO OPPORTUNITIES
+          <span className="availability-dot" /> OPEN TO OPPORTUNITIES · CLASS OF 2027
         </motion.div>
         <motion.p className="hero-greeting" initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={revealTransition(reducedMotion, 0.3, 0.12)}>
           Hi, I’m
@@ -298,8 +317,11 @@ function Hero({ simpleGraphics, reducedMotion }) {
           Turning curiosity into useful experiences — from cloud-powered applications to thoughtful web interfaces and data-driven insights.
         </motion.p>
         <motion.div className="hero-actions" initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={revealTransition(reducedMotion, 0.3, 0.6)}>
-          <ButtonLink href="#projects">View projects <ArrowDownRight size={16} /></ButtonLink>
-          <ButtonLink href={`${import.meta.env.BASE_URL}resume.pdf`} secondary download>Download resume <Download size={15} /></ButtonLink>
+          <ButtonLink href="#projects">See my work <ArrowDownRight size={16} /></ButtonLink>
+          <button type="button" className="button button-secondary" onClick={onOpenResume}>
+            <FileText size={15} /> Open my résumé
+          </button>
+          <ButtonLink href={`${import.meta.env.BASE_URL}resume.pdf`} secondary download>Download <Download size={14} /></ButtonLink>
         </motion.div>
         <div className="hero-socials">
           <a href="https://github.com/192372163/cloud-storage-system" target="_blank" rel="noreferrer" aria-label="Cloud Storage System on GitHub"><Github size={17} /> <span>GitHub</span></a>
@@ -312,7 +334,7 @@ function Hero({ simpleGraphics, reducedMotion }) {
         animate={{ opacity: 1, scale: 1 }}
         transition={revealTransition(reducedMotion, 0.9, 0.25)}
       >
-        <div className="scene-topline"><span><i /> LIVE WORKSPACE</span><span>DRAG TO EXPLORE <ArrowDown size={13} /></span></div>
+        <div className="scene-topline"><span><i /> LIVE STUDIO · CLICK LAMP TO TOGGLE</span><span>DRAG TO EXPLORE <ArrowDown size={13} /></span></div>
         <div className={`scene-frame ${simpleGraphics ? "scene-simple" : ""}`}>
           {simpleGraphics ? <DeviceFallback /> : <Suspense fallback={<SceneLoader />}><WorkstationScene reducedMotion={reducedMotion} /></Suspense>}
         </div>
@@ -366,13 +388,20 @@ function Skills({ simpleGraphics, reducedMotion }) {
           viewport={{ once: true, amount: 0.2 }}
           transition={revealTransition(reducedMotion, 0.65)}
         >
-          <div className="skills-card-head"><span>THE SKILL CONSTELLATION</span><span className="orbit-live"><i /> INTERACTIVE</span></div>
-          {simpleGraphics ? (
-            <div className="skills-fallback" aria-label="Skills constellation">
-              {["Python", "SQL", "Flutter", "Firebase", "React", "AWS"].map((skill) => <span key={skill}>{skill}</span>)}
-            </div>
-          ) : <DeferredSkillsScene onFocus={setFocusedSkill} reducedMotion={reducedMotion} />}
-          <p className="skills-hover-label" aria-live="polite">{focusedSkill ? `Exploring ${focusedSkill}` : "Hover over a shape to explore"}</p>
+          <InteractiveSkillsHub
+            skills={skills}
+            constellationSlot={(
+              <>
+                <div className="skills-card-head"><span>THE SKILL CONSTELLATION</span><span className="orbit-live"><i /> INTERACTIVE</span></div>
+                {simpleGraphics ? (
+                  <div className="skills-fallback" aria-label="Skills constellation">
+                    {["Python", "SQL", "Flutter", "Firebase", "React", "AWS"].map((skill) => <span key={skill}>{skill}</span>)}
+                  </div>
+                ) : <DeferredSkillsScene onFocus={setFocusedSkill} reducedMotion={reducedMotion} />}
+                <p className="skills-hover-label" aria-live="polite">{focusedSkill ? `Exploring ${focusedSkill}` : "Hover over a shape to explore"}</p>
+              </>
+            )}
+          />
         </motion.div>
         <div className="skill-groups">
           {Object.entries(skills).map(([group, items], groupIndex) => (
@@ -423,36 +452,69 @@ function ProjectVisual({ type }) {
   );
 }
 
+function ProjectCaseCard({ project, index, reducedMotion }) {
+  const [expanded, setExpanded] = useState(index === 0);
+  const Icon = project.icon;
+  const pipeline = project.visual === "cloud"
+    ? ["Client Upload", "Firebase Auth", "AES-256-GCM", "Firestore + Cloudinary"]
+    : ["17,000+ Txns", "Kimball Schema", "FastAPI + ML", "Three.js OLAP"];
+
+  return (
+    <motion.article
+      className={`project-card ${index % 2 ? "project-reverse" : ""}`}
+      initial={reducedMotion ? false : { opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.16 }}
+      transition={revealTransition(reducedMotion, 0.58)}
+    >
+      <ProjectVisual type={project.visual} />
+      <div className="project-content">
+        <div className="project-meta"><span>{project.index} / {project.category}</span><Icon size={17} /></div>
+        <h3>{project.title}</h3>
+        {project.subtitle && <p className="project-subtitle">{project.subtitle}</p>}
+        <p className="project-description">{project.description}</p>
+        <div className="project-pipeline" aria-label="Architecture pipeline">
+          {pipeline.map((node, idx) => (
+            <span key={node} className="pipeline-step">
+              {node}
+              {idx < pipeline.length - 1 && <i aria-hidden="true">→</i>}
+            </span>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="project-expand-btn"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((prev) => !prev)}
+        >
+          {expanded ? <>Hide architecture details <ChevronUp size={15} /></> : <>Show architecture details <ChevronDown size={15} /></>}
+        </button>
+        {expanded && (
+          <motion.ul
+            className="project-details"
+            initial={reducedMotion ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            {project.details.map((detail) => <li key={detail}><span />{detail}</li>)}
+          </motion.ul>
+        )}
+        <div className="project-stack">{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
+        {project.href && <a className="text-link project-link" href={project.href} target="_blank" rel="noreferrer">{project.action} <ExternalLink size={14} /></a>}
+        {!project.href && <span className="project-link-unavailable">Project details based on resume · No public repository provided</span>}
+      </div>
+    </motion.article>
+  );
+}
+
 function Projects({ reducedMotion }) {
   return (
     <section id="projects" className="content-section projects-section section-shell">
       <SectionHeading number="03" eyebrow="SELECTED WORK" title={<>Ideas, meet<br /><span>implementation.</span></>} aside="A couple of problems I’ve enjoyed taking on." />
       <div className="projects-list">
-        {projects.map((project, index) => {
-          const Icon = project.icon;
-          return (
-            <motion.article
-              className={`project-card ${index % 2 ? "project-reverse" : ""}`}
-              key={project.index}
-              initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.16 }}
-              transition={revealTransition(reducedMotion, 0.58)}
-            >
-              <ProjectVisual type={project.visual} />
-              <div className="project-content">
-                <div className="project-meta"><span>{project.index} / {project.category}</span><Icon size={17} /></div>
-                <h3>{project.title}</h3>
-                {project.subtitle && <p className="project-subtitle">{project.subtitle}</p>}
-                <p className="project-description">{project.description}</p>
-                <ul className="project-details">{project.details.map((detail) => <li key={detail}><span />{detail}</li>)}</ul>
-                <div className="project-stack">{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
-                {project.href && <a className="text-link project-link" href={project.href} target="_blank" rel="noreferrer">{project.action} <ExternalLink size={14} /></a>}
-                {!project.href && <span className="project-link-unavailable">Project details based on resume · No public repository provided</span>}
-              </div>
-            </motion.article>
-          );
-        })}
+        {projects.map((project, index) => (
+          <ProjectCaseCard key={project.index} project={project} index={index} reducedMotion={reducedMotion} />
+        ))}
       </div>
     </section>
   );
@@ -528,7 +590,7 @@ function Education({ reducedMotion }) {
   );
 }
 
-function Contact() {
+function Contact({ reducedMotion }) {
   const [status, setStatus] = useState({ kind: "idle", message: "" });
   const [submitting, setSubmitting] = useState(false);
 
@@ -579,6 +641,7 @@ function Contact() {
           <a className="contact-detail" href="mailto:chandrareddy9545@gmail.com"><span><Mail size={18} /></span><span><small>EMAIL</small><strong>chandrareddy9545@gmail.com</strong></span><ArrowUpRight size={17} /></a>
           <a className="contact-detail" href="tel:+919949881730"><span><Phone size={18} /></span><span><small>PHONE</small><strong>+91 99498 81730</strong></span><ArrowUpRight size={17} /></a>
           <a className="contact-detail" href="https://github.com/192372163/cloud-storage-system" target="_blank" rel="noreferrer"><span><Github size={18} /></span><span><small>GITHUB PROJECT</small><strong>Cloud Storage System</strong></span><ArrowUpRight size={17} /></a>
+          <DraggableDeskBoard reducedMotion={reducedMotion} />
         </div>
         <form className="contact-form" onSubmit={handleSubmit} noValidate>
           <div className="form-header"><span>START A CONVERSATION</span><span><i /> REPLIES WELCOME</span></div>
@@ -615,22 +678,50 @@ function Footer() {
 export default function App() {
   const simpleGraphics = useSimpleGraphics();
   const reducedMotion = useReducedMotion();
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const [tourActive, setTourActive] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+
+  const goToTourStep = (nextIndex) => {
+    if (nextIndex >= TOUR_STOPS.length) {
+      setTourActive(false);
+      setTourStep(0);
+      return;
+    }
+    setTourStep(nextIndex);
+    const target = document.getElementById(TOUR_STOPS[nextIndex].id);
+    if (target) {
+      target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    }
+  };
+
+  const handleStartTour = () => {
+    setTourActive(true);
+    goToTourStep(0);
+  };
 
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <ScrollProgress />
-      <Header />
+      <Header onStartTour={handleStartTour} onOpenResume={() => setResumeOpen(true)} />
       <main id="main">
-        <Hero simpleGraphics={simpleGraphics} reducedMotion={reducedMotion} />
+        <Hero simpleGraphics={simpleGraphics} reducedMotion={reducedMotion} onOpenResume={() => setResumeOpen(true)} />
         <About reducedMotion={reducedMotion} />
         <Skills simpleGraphics={simpleGraphics} reducedMotion={reducedMotion} />
         <Projects reducedMotion={reducedMotion} />
         <Experience reducedMotion={reducedMotion} />
         <Education reducedMotion={reducedMotion} />
-        <Contact />
+        <Contact reducedMotion={reducedMotion} />
       </main>
       <Footer />
+      <GuidedTourBar
+        active={tourActive}
+        step={tourStep}
+        onNext={() => goToTourStep(tourStep + 1)}
+        onStop={() => setTourActive(false)}
+      />
+      <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </>
   );
 }
